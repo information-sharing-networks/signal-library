@@ -1,16 +1,52 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "PHA Advice Signal",
-  "description": "Signal carrying feedback, advice, or processing outcomes from the Port Health Authority.",
+  "description": "Signal carrying the outcome of a Port Health Authority check, with a reason when issues are found. The outcome is indicative, not a final decision.",
   "type": "object",
   "required": [
-    "occurred_at"
+    "occurred_at",
+    "outcome"
   ],
   "properties": {
     "occurred_at": {
       "type": "string",
       "format": "date-time",
       "description": "ISO 8601 timestamp of when the PHA issued the advice."
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "no_issues",
+        "issues_found"
+      ],
+      "description": "The indicative result of the PHA check (not a final decision)."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "A short summary of the issues found, suitable to show to the user as it is. Required when outcome is issues_found."
+    },
+    "comments": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional free-text detail that adds to the reason."
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "issues_found"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      }
+    }
+  ]
 }
